@@ -1,0 +1,25 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Portal",
+      "owner": "Maya Chen",
+      "status": "In progress",
+      "recentActivity": "Accessibility review completed",
+      "priority": "High"
+    },
+    {
+      "name": "Documentation Refresh",
+      "owner": "Jordan Blake",
+      "status": "Planning",
+      "recentActivity": "Content outline approved",
+      "priority": "Medium"
+    },
+    {
+      "name": "Release Automation",
+      "owner": "Priya Kapoor",
+      "status": "At risk",
+      "recentActivity": "Deployment test blocked",
+      "priority": "High"
+    }
+  ]
+}

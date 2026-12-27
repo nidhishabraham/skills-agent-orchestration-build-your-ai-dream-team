@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <div class="page-header__content">
+        <p class="eyebrow">Contributor overview</p>
+        <h1>Project Pulse</h1>
+        <p class="lede">A clear view of active work, ownership, and the latest project updates.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="projects-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Current work</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+          <p id="status" class="status-message" role="status" aria-live="polite">Loading projects…</p>
+        </div>
+
+        <p id="error" class="error-message" role="alert" hidden></p>
+        <div id="project-list" class="dashboard" aria-labelledby="projects-heading"></div>
+      </section>
+    </main>
+
+    <script>
+      const projectList = document.querySelector("#project-list");
+      const statusMessage = document.querySelector("#status");
+      const errorMessage = document.querySelector("#error");
+
+      function createDetail(label, value, className) {
+        const detail = document.createElement("div");
+        detail.className = className;
+
+        const labelElement = document.createElement("span");
+        labelElement.className = "detail-label";
+        labelElement.textContent = label;
+
+        const valueElement = document.createElement("span");
+        valueElement.className = "detail-value";
+        valueElement.textContent = value;
+
+        detail.append(labelElement, valueElement);
+        return detail;
+      }
+
+      function toClassSuffix(value) {
+        return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = document.createElement("h3");
+        heading.className = "project-card__name";
+        heading.textContent = project.name;
+
+        const owner = createDetail("Owner", project.owner, "project-card__owner");
+        const activity = createDetail("Recent activity", project.recentActivity, "project-card__activity");
+
+        const badges = document.createElement("div");
+        badges.className = "project-card__badges";
+
+        const status = document.createElement("span");
+        status.className = `badge badge--status status-${toClassSuffix(project.status)}`;
+        status.textContent = project.status;
+
+        const priority = document.createElement("span");
+        priority.className = `badge badge--priority priority-${toClassSuffix(project.priority)}`;
+        priority.textContent = project.priority;
+
+        badges.append(status, priority);
+        card.append(heading, owner, activity, badges);
+        return card;
+      }
+
+      function validateProject(project, index) {
+        const fields = ["name", "owner", "status", "recentActivity", "priority"];
+        const missing = fields.filter((field) => typeof project[field] !== "string" || !project[field].trim());
+
+        if (missing.length) {
+          throw new Error(`Project ${index + 1} is missing valid fields: ${missing.join(", ")}`);
+        }
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Unable to load project data (HTTP ${response.status})`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a top-level projects array");
+          }
+
+          data.projects.forEach(validateProject);
+          projectList.replaceChildren(...data.projects.map(createProjectCard));
+
+          statusMessage.textContent = `${data.projects.length} project${data.projects.length === 1 ? "" : "s"} loaded`;
+          errorMessage.hidden = true;
+        } catch (error) {
+          statusMessage.textContent = "Projects unavailable";
+          errorMessage.textContent = `Could not load the dashboard: ${error.message}`;
+          errorMessage.hidden = false;
+          projectList.replaceChildren();
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
